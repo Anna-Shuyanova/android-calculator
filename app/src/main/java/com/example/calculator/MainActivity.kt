@@ -1,367 +1,352 @@
-package com.example.calculator // Замените на ваш package name
+package com.example.calculator
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle.Companion.Italic
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.calculator.ui.theme.CalculatorTheme
+import kotlin.math.pow
+import kotlin.math.sqrt
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CalculatorTheme {
-                // Surface обертка для правильной темы
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    CalculatorScreen()
-                }
-            }
+            CalculatorScreen()
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalculatorScreen() {
-    // Состояния калькулятора
     var display by remember { mutableStateOf("0") }
     var firstNumber by remember { mutableStateOf("") }
     var operation by remember { mutableStateOf("") }
     var clearDisplay by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Калькулятор",
-                        fontSize = 20.sp,
-                        fontStyle = Italic,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(16.dp)
-                .fillMaxSize()
-        ) {
-            // Дисплей калькулятора
-            Text(
-                text = display,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Medium
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-            // Клавиатура калькулятора
-            CalculatorKeyboard(
-                onDigitClick = { digit ->
-                    display = when {
-                        display == "0" || clearDisplay -> digit
-                        else -> display + digit
-                    }
-                    clearDisplay = false
-                },
-                onOperationClick = { op ->
-                    if (firstNumber.isEmpty()) {
-                        firstNumber = display
-                        operation = op
-                        clearDisplay = true
-                    }
-                },
-                onEqualsClick = {
-                    if (firstNumber.isNotEmpty() && operation.isNotEmpty()) {
-                        val first = firstNumber.toDoubleOrNull() ?: 0.0
-                        val second = display.toDoubleOrNull() ?: 0.0
-
-                        display = when (operation) {
-                            "+" -> (first + second).toString()
-                            "-" -> (first - second).toString()
-                            "*" -> (first * second).toString()
-                            "/" -> {
-                                if (second != 0.0) {
-                                    (first / second).toString()
-                                } else {
-                                    "Ошибка"
-                                }
-                            }
-                            else -> display
-                        }
-
-                        firstNumber = ""
-                        operation = ""
-                        clearDisplay = true
-                    }
-                },
-                onClearClick = {
-                    display = "0"
-                    firstNumber = ""
-                    operation = ""
-                    clearDisplay = false
-                },
-                onDotClick = {
-                    if (!display.contains(".")) {
-                        display += "."
-                    }
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun CalculatorKeyboard(
-    onDigitClick: (String) -> Unit,
-    onOperationClick: (String) -> Unit,
-    onEqualsClick: () -> Unit,
-    onClearClick: () -> Unit,
-    onDotClick: () -> Unit
-) {
     Column(
         modifier = Modifier
-            .fillMaxWidth(),
-            //.weight(4f),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .fillMaxSize()
+            .padding(16.dp)
     ) {
-        // Первая строка: C и /
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Кнопка очистки (C)
-            Button(
-                onClick = onClearClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
-            ) {
-                Text(
-                    text = "C",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Кнопка деления (/)
-            Button(
-                onClick = { onOperationClick("/") },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
-            ) {
-                Text(
-                    text = "/",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        // Вторая строка: 7 8 9 *
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column() {
-                CreateDigitButton("7", onDigitClick)
-            }
-            Column() {
-                CreateDigitButton("8", onDigitClick)
-            }
-            Column() {
-                CreateDigitButton("9", onDigitClick)
-            }
-            // Кнопка умножения (*)
-            Button(
-                onClick = { onOperationClick("*") },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
-            ) {
-                Text(
-                    text = "×",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        // Третья строка: 4 5 6 -
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CreateDigitButton("4", onDigitClick)
-            CreateDigitButton("5", onDigitClick)
-            CreateDigitButton("6", onDigitClick)
-
-            // Кнопка вычитания (-)
-            Button(
-                onClick = { onOperationClick("-") },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
-            ) {
-                Text(
-                    text = "-",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        // Четвертая строка: 1 2 3 +
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CreateDigitButton("1", onDigitClick)
-            CreateDigitButton("2", onDigitClick)
-            CreateDigitButton("3", onDigitClick)
-
-            // Кнопка сложения (+)
-            Button(
-                onClick = { onOperationClick("+") },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
-            ) {
-                Text(
-                    text = "+",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        // Пятая строка: 0 . =
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = { onDigitClick("0") },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    text = "0",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Кнопка точки (.)
-            Button(
-                onClick = onDotClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    text = ".",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Кнопка равно (=)
-            Button(
-                onClick = onEqualsClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Text(
-                    text = "=",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-// Вспомогательная функция для создания кнопок с цифрами
-
-@Composable
-fun CreateDigitButton(digit: String, onClick: (String) -> Unit) {
-    Button(
-        onClick = { onClick(digit) },
-        modifier = Modifier
-            .width(100.dp)
-            .fillMaxSize(),
-        shape = RoundedCornerShape(12.dp)
-    ) {
+        // Дисплей
         Text(
-            text = digit,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+            text = display,
+            fontSize = 40.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(vertical = 16.dp)
         )
-    }
-}
 
-@Preview
-@Composable
-fun Test() {
-    CreateDigitButton(
-        "9",
-        onClick = TODO(),
-    )
+        // Клавиатура
+        Column(
+            modifier = Modifier.weight(4f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Первая строка: C, /, ^, √
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Кнопка C
+                Button(
+                    onClick = {
+                        display = "0"
+                        firstNumber = ""
+                        operation = ""
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("C", fontSize = 20.sp)
+                }
+
+                // Кнопка /
+                Button(
+                    onClick = {
+                        if (firstNumber.isEmpty()) {
+                            firstNumber = display
+                            operation = "/"
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("/", fontSize = 20.sp)
+                }
+
+                // Кнопка ^ (степень)
+                Button(
+                    onClick = {
+                        if (firstNumber.isEmpty()) {
+                            firstNumber = display
+                            operation = "^"
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("^", fontSize = 20.sp)
+                }
+
+                // Кнопка √ (корень)
+                Button(
+                    onClick = {
+                        val number = display.toDoubleOrNull() ?: 0.0
+                        display = if (number >= 0) sqrt(number).toString() else "Ошибка"
+                        clearDisplay = true
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("√", fontSize = 20.sp)
+                }
+            }
+
+            // Вторая строка: 7 8 9 ×
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Кнопка 7
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "7" else display + "7"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("7", fontSize = 20.sp)
+                }
+
+                // Кнопка 8
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "8" else display + "8"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("8", fontSize = 20.sp)
+                }
+
+                // Кнопка 9
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "9" else display + "9"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("9", fontSize = 20.sp)
+                }
+
+                // Кнопка × (умножение)
+                Button(
+                    onClick = {
+                        if (firstNumber.isEmpty()) {
+                            firstNumber = display
+                            operation = "*"
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("×", fontSize = 20.sp)
+                }
+            }
+
+            // Третья строка: 4 5 6 -
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Кнопка 4
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "4" else display + "4"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("4", fontSize = 20.sp)
+                }
+
+                // Кнопка 5
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "5" else display + "5"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("5", fontSize = 20.sp)
+                }
+
+                // Кнопка 6
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "6" else display + "6"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("6", fontSize = 20.sp)
+                }
+
+                // Кнопка - (вычитание)
+                Button(
+                    onClick = {
+                        if (firstNumber.isEmpty()) {
+                            firstNumber = display
+                            operation = "-"
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("-", fontSize = 20.sp)
+                }
+            }
+
+            // Четвертая строка: 1 2 3 +
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Кнопка 1
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "1" else display + "1"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("1", fontSize = 20.sp)
+                }
+
+                // Кнопка 2
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "2" else display + "2"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("2", fontSize = 20.sp)
+                }
+
+                // Кнопка 3
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "3" else display + "3"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("3", fontSize = 20.sp)
+                }
+
+                // Кнопка + (сложение)
+                Button(
+                    onClick = {
+                        if (firstNumber.isEmpty()) {
+                            firstNumber = display
+                            operation = "+"
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("+", fontSize = 20.sp)
+                }
+            }
+
+            // Пятая строка: 0 . =
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Кнопка 0
+                Button(
+                    onClick = {
+                        display = if (display == "0" || clearDisplay) "0" else display + "0"
+                        clearDisplay = false
+                    },
+                    modifier = Modifier.weight(2f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("0", fontSize = 20.sp)
+                }
+
+                // Кнопка .
+                Button(
+                    onClick = {
+                        if (!display.contains(".")) {
+                            display += "."
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(".", fontSize = 20.sp)
+                }
+
+                // Кнопка =
+                Button(
+                    onClick = {
+                        if (firstNumber.isNotEmpty() && operation.isNotEmpty()) {
+                            val first = firstNumber.toDoubleOrNull() ?: 0.0
+                            val second = display.toDoubleOrNull() ?: 0.0
+
+                            display = when (operation) {
+                                "+" -> (first + second).toString()
+                                "-" -> (first - second).toString()
+                                "*" -> (first * second).toString()
+                                "/" -> if (second != 0.0) (first / second).toString() else "Ошибка"
+                                "^" -> first.pow(second).toString()
+                                else -> display
+                            }
+
+                            firstNumber = ""
+                            operation = ""
+                            clearDisplay = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(70.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("=", fontSize = 20.sp)
+                }
+            }
+        }
+    }
 }
 
